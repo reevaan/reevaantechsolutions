@@ -2,7 +2,7 @@
 export const store = {
   name: "ReeVaaN Tech Solutions",
   // WhatsApp number with country code, digits only, e.g. "919812345678".
-  // Orders are sent to this number; checkout stays disabled while it is empty.
+  // Shown to customers on Buy now, Checkout and Contact Us.
   whatsapp: "",
   phone: "",
   email: "",

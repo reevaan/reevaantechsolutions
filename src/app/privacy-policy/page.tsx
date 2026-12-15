@@ -8,9 +8,9 @@ export default function PrivacyPage() {
   return (
     <InfoPage title="Privacy Policy">
       <h2 className="text-xl font-bold">What we collect</h2>
-      <p>When you order, you give us your name, mobile number and delivery address. These are sent to {store.name} in a WhatsApp message that you send yourself.</p>
+      <p>This website does not ask for your name, phone number or address. When you contact {store.name} to order, you share your details with us directly.</p>
       <h2 className="text-xl font-bold">What stays on your device</h2>
-      <p>Your cart and order history are saved in your browser storage. Clearing your browser data removes them.</p>
+      <p>Your cart is saved in your browser storage. Clearing your browser data removes them.</p>
       <h2 className="text-xl font-bold">How we use it</h2>
       <p>We use your details to process, deliver and support your order. We do not sell them.</p>
       <h2 className="text-xl font-bold">Questions</h2>

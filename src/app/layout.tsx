@@ -8,8 +8,8 @@ import "./globals.css";
 const sora = Sora({ variable: "--font-sora", subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: { default: "ReeVaaN Tech Solutions | POS Printers & Billing Machines", template: "%s | ReeVaaN" },
-  description: "Receipt printers, label printers, barcode scanners, POS billing machines and thermal rolls.",
+  title: { default: "ReeVaaN Tech Solutions | POS Printers, Billing Machines & Computer Parts", template: "%s | ReeVaaN" },
+  description: "Receipt printers, label printers, barcode scanners, POS billing machines, thermal rolls and computer parts.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

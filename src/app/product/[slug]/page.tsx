@@ -5,7 +5,7 @@ import { Suspense } from "react";
 import PageSkeleton from "@/components/PageSkeleton";
 import { Check } from "lucide-react";
 import AddToCart from "@/components/AddToCart";
-import { ProductImage } from "@/components/ProductArt";
+import ProductImage from "@/components/ProductImage";
 import { ProductGrid } from "@/components/ProductCard";
 import { formatINR, getCategory, getProduct, products } from "@/lib/products";
 
@@ -37,9 +37,16 @@ async function ProductContent({ params }: Pick<PageProps<"/product/[slug]">, "pa
         <Link href="/">Home</Link> / <Link href={`/category/${category.slug}`}>{category.name}</Link>
       </nav>
       <div className="grid gap-10 md:grid-cols-2">
-        <div className="aspect-square rounded-3xl bg-slate-50 p-8">
-          <ProductImage product={product} />
-        </div>
+        <figure>
+          <div className="group aspect-square overflow-hidden rounded-3xl border border-slate-200 bg-white p-6">
+            <div className="h-full transition-transform duration-700 group-hover:scale-105">
+              <ProductImage src={product.image} alt={product.name} sizes="(min-width: 768px) 550px, 100vw" />
+            </div>
+          </div>
+          <figcaption className="mt-2 text-xs text-slate-500">
+            Image for illustration only. The product you receive may look different. <Link href="/credits" className="underline">Photo credits</Link>
+          </figcaption>
+        </figure>
         <div>
           <h1 className="text-3xl font-extrabold">{product.name}</h1>
           <p className="mt-4">
@@ -47,14 +54,14 @@ async function ProductContent({ params }: Pick<PageProps<"/product/[slug]">, "pa
             <span className="text-slate-400 line-through">{formatINR(product.mrp)}</span>
           </p>
           <p className="mt-4 text-slate-600">{product.description}</p>
-          <ul className="my-6 space-y-2">
+          <ul className="stagger my-6 space-y-2">
             {product.features.map((f) => (
               <li key={f} className="flex items-center gap-2">
                 <Check size={18} className="text-brand" /> {f}
               </li>
             ))}
           </ul>
-          <AddToCart slug={product.slug} buyNow />
+          <AddToCart key={product.slug} slug={product.slug} buyNow />
         </div>
       </div>
       {related.length > 0 && (

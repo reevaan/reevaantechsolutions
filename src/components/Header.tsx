@@ -1,12 +1,32 @@
 "use client";
 
 import { useRef, useState } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ChevronDown, Menu, Mic, Search, ShoppingCart, UserRound, X } from "lucide-react";
+import AnimatedLogo from "./AnimatedLogo";
 import { useCart } from "@/lib/cart";
-import { categories, getProduct } from "@/lib/products";
+import { categories, computerCategories, getProduct, posCategories } from "@/lib/products";
+
+const linkClass = "relative py-3 lg:py-5 hover:text-brand after:absolute after:inset-x-0 after:bottom-2 after:h-0.5 after:origin-left after:scale-x-0 after:bg-brand after:transition-transform after:duration-300 hover:after:scale-x-100 lg:after:bottom-3";
+
+function NavDropdown({ label, links }: { label: string; links: { href: string; label: string }[] }) {
+  return (
+    <div className="group relative">
+      {/* Stop the click here so tapping the label does not close the mobile menu. */}
+      <button onClick={(e) => e.stopPropagation()} className={`${linkClass} flex items-center gap-1 font-bold uppercase`}>
+        {label} <ChevronDown size={14} />
+      </button>
+      <div className="anim-drop z-20 hidden flex-col rounded-lg bg-white pl-4 group-focus-within:flex group-hover:flex lg:absolute lg:top-full lg:w-56 lg:p-3 lg:shadow-xl">
+        {links.map((l) => (
+          <Link key={l.href} href={l.href} onClick={(e) => e.currentTarget.blur()} className="py-2 hover:text-brand">
+            {l.label}
+          </Link>
+        ))}
+      </div>
+    </div>
+  );
+}
 
 type Recognition = {
   lang: string;
@@ -46,20 +66,18 @@ export default function Header() {
 
   const links = [
     { href: "/", label: "Home" },
-    ...categories.map((c) => ({ href: `/category/${c.slug}`, label: c.name })),
-    { href: "/contact", label: "Contact Us" },
+    ...posCategories.map((c) => ({ href: `/category/${c.slug}`, label: c.name })),
   ];
-  const linkClass = "py-3 lg:py-5 hover:text-brand";
 
   return (
     <header>
-      <div className="bg-gradient-to-l from-[#7fdcd0] via-[#eefbf9] to-[#f3e6d6]">
+      <div className="bg-gradient-to-l from-[#8db3f7] via-[#eaf2ff] to-[#f6f9ff]">
         <div className="mx-auto flex max-w-[1800px] flex-wrap items-center justify-between gap-3 px-4 py-4 lg:px-16">
           <button className="lg:hidden" onClick={() => setOpen(!open)} aria-label="Toggle menu" aria-expanded={open}>
             {open ? <X /> : <Menu />}
           </button>
           <Link href="/">
-            <Image src="/logo.png" alt="ReeVaaN Tech Solutions" width={332} height={98} loading="eager" className="h-12 w-auto lg:h-16" />
+            <AnimatedLogo className="h-12 transition duration-300 hover:scale-105 lg:h-16" />
           </Link>
           <form
             role="search"
@@ -97,7 +115,7 @@ export default function Header() {
             </Link>
             <Link href="/cart" aria-label={`Cart, ${count} items`} className="relative">
               <ShoppingCart />
-              {count > 0 && <span className="absolute -right-2.5 -top-2 min-w-5 rounded-full bg-brand px-1 text-center text-xs font-bold leading-5 text-white">{count}</span>}
+              {count > 0 && <span key={count} className="anim-bump absolute -right-2.5 -top-2 min-w-5 rounded-full bg-brand px-1 text-center text-xs font-bold leading-5 text-white">{count}</span>}
             </Link>
           </div>
         </div>
@@ -109,15 +127,14 @@ export default function Header() {
               {l.label}
             </Link>
           ))}
-          <div className="group relative" onClick={(e) => e.stopPropagation()}>
-            <button className={`${linkClass} flex items-center gap-1 font-bold uppercase`}>
-              Drivers &amp; Demo <ChevronDown size={14} />
-            </button>
-            <div className="z-20 hidden flex-col rounded-lg bg-white pl-4 group-focus-within:flex group-hover:flex lg:absolute lg:top-full lg:w-48 lg:p-3 lg:shadow-xl">
-              <Link href="/drivers" className="py-2 hover:text-brand">Drivers</Link>
-              <Link href="/demo" className="py-2 hover:text-brand">Demo</Link>
-            </div>
-          </div>
+          <NavDropdown
+            label="Computers"
+            links={[{ href: "/computers", label: "All computer parts" }, ...computerCategories.map((c) => ({ href: `/category/${c.slug}`, label: c.name }))]}
+          />
+          <Link href="/contact" className={linkClass}>
+            Contact Us
+          </Link>
+          <NavDropdown label="Drivers & Demo" links={[{ href: "/drivers", label: "Drivers" }, { href: "/demo", label: "Demo" }]} />
           <Link href="/privacy-policy" className={linkClass}>
             Privacy Policy
           </Link>

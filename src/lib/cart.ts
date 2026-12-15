@@ -45,7 +45,6 @@ const cartStore = createStore<CartItem[]>("reevaan-cart", []);
 export const orderStore = createStore<Order[]>("reevaan-orders", []);
 
 export const useCart = cartStore.use;
-export const clearCart = () => cartStore.set([]);
 
 export function setQty(slug: string, qty: number) {
   const items = cartStore.get();

@@ -2,32 +2,17 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Minus, Plus, Trash2 } from "lucide-react";
-import { clearCart, orderStore, setQty, summarize, useCart } from "@/lib/cart";
-import { offer, store } from "@/lib/config";
-import { formatINR } from "@/lib/products";
-import { ProductImage } from "@/components/ProductArt";
-
-const field = "w-full rounded-lg border border-slate-300 px-3 py-2";
-
-const newOrderId = () => `RV${Date.now().toString(36).toUpperCase()}`;
+import { ArrowRight, Headset, Minus, PartyPopper, Plus, ShieldCheck, Trash2 } from "lucide-react";
+import { setQty, summarize, useCart } from "@/lib/cart";
+import { offer } from "@/lib/config";
+import { formatINR, isPrinter } from "@/lib/products";
+import ContactDetails from "@/components/ContactDetails";
+import ProductImage from "@/components/ProductImage";
 
 export default function CartView() {
   const items = useCart();
   const { lines, subtotal, discount, total } = summarize(items);
-  const [placed, setPlaced] = useState<{ id: string; url: string } | null>(null);
-
-  if (placed) {
-    return (
-      <div className="rounded-2xl bg-brand-light p-8 text-center">
-        <h2 className="text-2xl font-extrabold">Almost done: send your order</h2>
-        <p className="my-3">Order {placed.id} is ready. It is placed once you send the WhatsApp message.</p>
-        <a href={placed.url} target="_blank" rel="noreferrer" className="inline-block rounded-full bg-brand px-6 py-3 font-bold text-white">
-          Open WhatsApp
-        </a>
-      </div>
-    );
-  }
+  const [checkingOut, setCheckingOut] = useState(false);
 
   if (!lines.length) {
     return (
@@ -37,35 +22,18 @@ export default function CartView() {
     );
   }
 
-  const checkout = (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    const data = new FormData(e.currentTarget);
-    const id = newOrderId();
-    const message = [
-      `New order ${id}`,
-      ...lines.map((l) => `${l.qty} x ${l.product.name} = ${formatINR(l.product.price * l.qty)}`),
-      ...(discount ? [`Discount: -${formatINR(discount)}`] : []),
-      `Total: ${formatINR(total)} (Cash on delivery)`,
-      "",
-      `Name: ${data.get("name")}`,
-      `Phone: ${data.get("phone")}`,
-      `Address: ${data.get("address")} - ${data.get("pincode")}`,
-    ].join("\n");
-    const url = `https://wa.me/${store.whatsapp}?text=${encodeURIComponent(message)}`;
-
-    orderStore.set([{ id, date: new Date().toISOString(), items, total }, ...orderStore.get()]);
-    window.open(url, "_blank", "noopener");
-    clearCart();
-    setPlaced({ id, url });
-  };
+  // Savings against the listed MRP, plus the printer offer.
+  const saved = lines.reduce((s, l) => s + (l.product.mrp - l.product.price) * l.qty, discount);
+  const printers = lines.reduce((s, l) => s + (isPrinter(l.product) ? l.qty : 0), 0);
+  const morePrinters = offer.percent && printers > 0 ? offer.minPrinters - printers : 0;
 
   return (
     <div className="grid gap-8 lg:grid-cols-[3fr_2fr]">
-      <ul className="divide-y divide-slate-200">
+      <ul className="stagger divide-y divide-slate-200">
         {lines.map(({ product, qty }) => (
           <li key={product.slug} className="flex gap-4 py-4">
-            <div className="h-24 w-24 shrink-0 rounded-xl bg-slate-50 p-2">
-              <ProductImage product={product} />
+            <div className="h-24 w-24 shrink-0 rounded-xl border border-slate-200 bg-white p-1">
+              <ProductImage src={product.image} alt="" sizes="96px" />
             </div>
             <div className="flex-1">
               <Link href={`/product/${product.slug}`} className="font-semibold">{product.name}</Link>
@@ -81,23 +49,47 @@ export default function CartView() {
           </li>
         ))}
       </ul>
-      <div className="h-fit rounded-2xl border border-slate-200 p-5">
-        <dl className="space-y-1">
+      <div className="h-fit overflow-hidden rounded-3xl border border-slate-200 shadow-lg">
+        <dl className="space-y-1 p-5">
           <div className="flex justify-between"><dt>Subtotal</dt><dd>{formatINR(subtotal)}</dd></div>
           {discount > 0 && <div className="flex justify-between text-brand"><dt>{offer.percent}% printer offer</dt><dd>-{formatINR(discount)}</dd></div>}
           <div className="flex justify-between text-xl font-extrabold"><dt>Total</dt><dd>{formatINR(total)}</dd></div>
         </dl>
-        <form onSubmit={checkout} className="mt-5 space-y-3">
-          <h2 className="font-bold">Delivery details</h2>
-          <input name="name" required placeholder="Full name" aria-label="Full name" autoComplete="name" className={field} />
-          <input name="phone" required type="tel" pattern="[0-9+ ]{10,15}" placeholder="Mobile number" aria-label="Mobile number" autoComplete="tel" className={field} />
-          <textarea name="address" required placeholder="Address" aria-label="Address" autoComplete="street-address" rows={3} className={field} />
-          <input name="pincode" required pattern="[0-9]{6}" inputMode="numeric" placeholder="PIN code" aria-label="PIN code" autoComplete="postal-code" className={field} />
-          <button disabled={!store.whatsapp} className="w-full rounded-full bg-brand py-3 font-bold text-white hover:bg-brand-dark disabled:cursor-not-allowed disabled:opacity-50">
-            Order on WhatsApp (Cash on delivery)
+        <div className="bg-gradient-to-br from-[#f6f9ff] via-[#eaf2ff] to-[#8db3f7] p-5">
+          {saved > 0 && (
+            <p className="flex items-center gap-2 text-lg font-extrabold text-brand-dark">
+              <PartyPopper size={22} className="anim-wiggle shrink-0" /> You save {formatINR(saved)} on this order!
+            </p>
+          )}
+          {morePrinters > 0 && (
+            <p className="mt-2 text-sm">
+              Add {morePrinters} more printer to get <strong>{offer.percent}% off</strong> your printers.{" "}
+              <Link href="/category/receipt-printer" className="font-semibold text-brand-dark underline">Browse printers</Link>
+            </p>
+          )}
+          <h2 className="mt-4 text-2xl font-extrabold leading-tight">Great choice! Your setup is one tap away.</h2>
+          <ul className="my-4 grid grid-cols-2 gap-2 text-sm font-semibold">
+            <li className="flex items-center gap-2 rounded-2xl bg-white/80 p-3">
+              <ShieldCheck size={22} className="shrink-0 text-brand" /> 3 year warranty
+            </li>
+            <li className="flex items-center gap-2 rounded-2xl bg-white/80 p-3">
+              <Headset size={22} className="shrink-0 text-brand" /> Support 9 AM to 9 PM, all week
+            </li>
+          </ul>
+          <button
+            onClick={() => setCheckingOut(true)}
+            aria-expanded={checkingOut}
+            className="sheen group relative flex w-full items-center justify-center gap-2 overflow-hidden rounded-full bg-slate-900 py-4 text-lg font-bold text-white shadow-lg transition hover:-translate-y-0.5 hover:bg-slate-700"
+          >
+            Checkout now <ArrowRight size={20} className="transition group-hover:translate-x-1" />
           </button>
-          {!store.whatsapp && <p className="text-sm text-red-600">Ordering is not set up yet: add the store WhatsApp number in src/lib/config.ts.</p>}
-        </form>
+          {checkingOut && (
+            <div role="status" className="anim-rise mt-4">
+              <p className="mb-2 font-bold">Contact us to complete your order of {formatINR(total)}</p>
+              <ContactDetails />
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );
