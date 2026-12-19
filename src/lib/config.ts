@@ -1,12 +1,11 @@
 // Edit this file to change store details.
 export const store = {
   name: "ReeVaaN Tech Solutions",
-  // WhatsApp number with country code, digits only, e.g. "919812345678".
-  // Shown to customers on Buy now, Checkout and Contact Us.
-  whatsapp: "",
-  phone: "",
-  email: "",
-  address: "",
+  // Set these in .env.local (see .env.example). WhatsApp: country code + number, digits only.
+  whatsapp: process.env.NEXT_PUBLIC_STORE_WHATSAPP ?? "",
+  phone: process.env.NEXT_PUBLIC_STORE_PHONE ?? "",
+  email: process.env.NEXT_PUBLIC_STORE_EMAIL ?? "",
+  address: process.env.NEXT_PUBLIC_STORE_ADDRESS ?? "",
 };
 
 // Cart offer shown on the home banner and applied at checkout.
